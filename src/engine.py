@@ -27,7 +27,7 @@ class Replacer:
         self.threshold = threshold
         self.detect_n = int(detect_sec * SR)
         self.lose_thr = lose_thr
-        self.lose_count = 2
+        self.lose_count = 3
         self.sync_interval = 0.2
         self.pool = ThreadPoolExecutor(max_workers=4)
         self.ring = Ring(SR * 20)
