@@ -114,7 +114,7 @@ def main():
             threading.Thread(target=eng.worker, daemon=True).start()
 
             if in_dev is not None and out_dev is not None:
-                io.start(in_dev, out_dev)
+                io.start_safe(in_dev, out_dev)
             else:
                 print("入力/出力デバイスが未選択のため、音声処理は開始していません"
                       "(画面からデバイスを選択してください)")

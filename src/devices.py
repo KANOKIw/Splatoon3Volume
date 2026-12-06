@@ -2,6 +2,7 @@ import json
 import sounddevice as sd
 import ctypes
 import locale
+import sys
 
 from config import HOP, IS_WINDOWS, SR, SETTINGS_DIR
 
@@ -10,7 +11,7 @@ SETTINGS_FILE = SETTINGS_DIR / "settings.json"
 
 
 def api_ok(api_name):
-    if IS_WINDOWS:
+    if sys.platform.startswith("win"):
         return "WASAPI" in api_name
     return True
 LANG_JA = 0x11
@@ -231,9 +232,21 @@ class AudioIO:
         st = sd.Stream(samplerate=SR, blocksize=HOP, channels=2, dtype="float32",
                        latency="low", device=(i, o), extra_settings=(ex_i, ex_o),
                        callback=self.eng.callback)
-        st.start()
+        try:
+            st.start()
+        except Exception:
+            st.close()
+            raise
         self.stream = st
         self.in_idx, self.out_idx = i, o
+
+    def start_safe(self, i, o):
+        try:
+            self.start(i, o)
+            return True
+        except Exception as e:
+            print(f"[警告] デバイスを開けませんでした(無視して続行します): {e}")
+            return False
 
     def stop(self):
         st, self.stream = self.stream, None
