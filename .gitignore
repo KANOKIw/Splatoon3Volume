@@ -1,7 +1,5 @@
 .venv/
 build.bat
-bgm/*/*.mp3
-bgm/.cache
 *.pyc
 dist/
 build/

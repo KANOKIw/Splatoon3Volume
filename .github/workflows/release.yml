@@ -1,0 +1,96 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows-x86_64
+          - os: ubuntu-latest
+            name: linux-x86_64
+          - os: macos-latest
+            name: macos-arm64
+          - os: macos-15-intel
+            name: macos-x86_64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14.6"
+
+      - name: Linux system packages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libportaudio2 libsndfile1 python3-tk
+
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build
+        run: |
+          EXTRA=""
+          # Windows/Linux は --noconsole。macOS は .app 化を避けるため付けない
+          if [ "${{ runner.os }}" != "macOS" ]; then EXTRA="--noconsole"; fi
+          python -m PyInstaller --noconfirm --clean --onedir $EXTRA \
+            --name Splatoon3Volume \
+            --collect-all numpy \
+            --collect-all scipy \
+            --collect-all sounddevice \
+            --collect-all soundfile \
+            --paths . \
+            --hidden-import config \
+            --hidden-import tracks \
+            --hidden-import dsp \
+            --hidden-import engine \
+            --hidden-import devices \
+            --hidden-import gui \
+            src/Splatoon3Volume.py
+
+      - name: Add bgm folder (if present in repo)
+        run: |
+          if [ -d bgm ]; then cp -R bgm dist/Splatoon3Volume/bgm; fi
+
+      - name: Archive (Windows zip)
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p release
+          7z a "release/Splatoon3Volume-${{ matrix.name }}.zip" ./dist/Splatoon3Volume
+
+      - name: Archive (tar.gz)
+        if: runner.os != 'Windows'
+        run: |
+          mkdir -p release
+          tar -czf "release/Splatoon3Volume-${{ matrix.name }}.tar.gz" -C dist Splatoon3Volume
+
+      - name: Upload to Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+
+      - name: Upload as workflow artifact (manual runs)
+        if: "!startsWith(github.ref, 'refs/tags/')"
+        uses: actions/upload-artifact@v4
+        with:
+          name: Splatoon3Volume-${{ matrix.name }}
+          path: release/*
