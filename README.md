@@ -24,6 +24,7 @@ You can now hear the audio from your capture card through your PC.
 - The application detects audio files placed in `bgm/splatoon3`.
 - When a track is detected, a random audio file from `bgm/splatoon2` is played as its replacement.
 - Click the **Replace Music** button to replace the music with Splatoon 2 BGM.
+- Estimated delay is around 90ms.
 
 ## Notes
 
@@ -65,3 +66,4 @@ You can now hear the audio from your capture card through your PC.
 - **初回起動時はBGMファイルの読み込みに時間がかかることがあります。** 読み込みが終わるまで、そのままお待ちください。
 - BGMの読み込みや音声処理には、比較的多くのメモリを使います。メモリに余裕のあるPCでの使用をおすすめします。
 - 音声を正常に入出力するには、キャプチャーボードと対応する音声デバイスが必要です。
+- 約90msの遅延が想定されます
