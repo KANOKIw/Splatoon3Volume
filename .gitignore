@@ -1,0 +1,8 @@
+.venv/
+build.bat
+bgm/*/*.mp3
+*.pyc
+dist/
+build/
+*.spec
+release/*.tar.gz
